@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luffa Atelier — Натуральные продукты из люфы</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            font-weight: 300;
+            color: #2c2c2c;
+            background: #faf8f5;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+        img { max-width: 100%; display: block; }
+        a { text-decoration: none; color: inherit; }
+        .lang-toggle {
+            display: flex;
+            gap: 0.25rem;
+            background: rgba(0,0,0,0.04);
+            border-radius: 999px;
+            padding: 2px;
+        }
+        .lang-toggle button {
+            background: none;
+            border: none;
+            padding: 0.3rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #8a8a8a;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-toggle button.active {
+            background: #fff;
+            color: #2c2c2c;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        }
+        .lang-toggle button:hover:not(.active) { color: #2c2c2c; }
+        .lang-toggle-mobile { display: none; }
+        @media (max-width: 768px) {
+            .lang-toggle { display: none; }
+            .lang-toggle-mobile { display: flex !important; justify-content: center; margin-bottom: 1.5rem; gap: 0.5rem; }
+        }
+        .lang-btn-mobile {
+            background: none;
+            border: 1px solid #d4ccc0;
+            padding: 0.4rem 1.2rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #6a6a6a;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-btn-mobile.active {
+            background: #2c2c2c;
+            color: #fff;
+            border-color: #2c2c2c;
+        }
+        .lang-btn-mobile:hover:not(.active) { border-color: #2c2c2c; }
+        [data-i18n] { transition: opacity 0.2s; }
+        h1, h2, h3, h4 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 400;
+            letter-spacing: -0.01em;
+        }
+        .section-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            font-weight: 500;
+            color: #9a8c80;
+            margin-bottom: 0.75rem;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        @media (max-width: 640px) {
+            .container { padding: 0 1.25rem; }
+        }
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            background: rgba(250, 248, 245, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        nav .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 68px;
+        }
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+        }
+        .logo span { color: #7c9a7a; }
+        .nav-links { display: flex; gap: 2rem; font-size: 0.875rem; font-weight: 400; align-items: center; }
+        .nav-links a { transition: color 0.3s; }
+        .nav-links a:hover { color: #7c9a7a; }
+        .nav-cta {
+            background: #2c2c2c;
+            color: #faf8f5;
+            padding: 0.5rem 1.5rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+        .nav-cta:hover { background: #7c9a7a; }
+        .hamburger { display: none; flex-direction: column; gap: 4px; cursor: pointer; }
+        .hamburger span { width: 24px; height: 1.5px; background: #2c2c2c; transition: 0.3s; }
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #f4efe9 0%, #e8e2d8 50%, #ddd5c9 100%);
+        }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            padding-top: 68px;
+            min-height: 100vh;
+        }
+        .hero-text h1 {
+            font-size: clamp(2.5rem, 5vw, 4.2rem);
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            color: #1a1a1a;
+        }
+        .hero-text h1 em { font-style: italic; color: #7c9a7a; }
+        .hero-text p {
+            font-size: 1.05rem;
+            color: #5c5c5c;
+            max-width: 480px;
+            margin-bottom: 2.5rem;
+            line-height: 1.8;
+        }
+        .hero-btn {
+            display: inline-block;
+            background: #2c2c2c;
+            color: #faf8f5;
+            padding: 1rem 2.5rem;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        .hero-btn:hover { background: #7c9a7a; transform: translateY(-2px); }
+        .hero-image {
+            position: relative;
+            height: 70vh;
+            min-height: 480px;
+            border-radius: 20px;
+            overflow: hidden;
+            background: #d4ccc0;
+        }
+        .hero-image .fallback-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .hero-badge {
+            position: absolute;
+            bottom: 2rem; left: 2rem;
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(8px);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            max-width: 200px;
+        }
+        .hero-badge strong { font-weight: 600; color: #1a1a1a; display: block; }
+        .hero-deco {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+        .hero-deco-1 { width: 500px; height: 500px; background: #7c9a7a; top: -150px; right: -100px; }
+        .hero-deco-2 { width: 300px; height: 300px; background: #c4b5a0; bottom: -80px; left: 30%; }
+        section { padding: 6rem 0; }
+        .section-title {
+            font-size: clamp(2rem, 3.5vw, 3rem);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        .section-sub {
+            text-align: center;
+            color: #7a7a7a;
+            max-width: 560px;
+            margin: 0 auto 3.5rem;
+            font-size: 0.95rem;
+        }
+        .philosophy { background: #fff; }
+        .phil-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2.5rem;
+            text-align: center;
+        }
+        .phil-card { padding: 2.5rem 1.5rem; }
+        .phil-icon { font-size: 2.5rem; margin-bottom: 1.25rem; display: block; }
+        .phil-card h3 { font-size: 1.15rem; margin-bottom: 0.75rem; }
+        .phil-card p { font-size: 0.875rem; color: #6a6a6a; line-height: 1.7; }
+        .products { background: #faf8f5; }
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+        .product-card {
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            cursor: pointer;
+        }
+        .product-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.06);
+        }
+        .product-image {
+            height: 260px;
+            background: #e8e2d8;
+            overflow: hidden;
+            position: relative;
+        }
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+        .product-card:hover .product-image img { transform: scale(1.05); }
+        .product-tag {
+            position: absolute;
+            top: 1rem; left: 1rem;
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(4px);
+            padding: 0.3rem 0.8rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #7c9a7a;
+        }
+        .product-body { padding: 1.5rem; }
+        .product-body h3 { font-size: 1.1rem; margin-bottom: 0.4rem; }
+        .product-body .desc {
+            font-size: 0.825rem;
+            color: #7a7a7a;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .price {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 500;
+            color: #2c2c2c;
+        }
+        .price small { font-size: 0.75rem; font-weight: 300; color: #9a9a9a; }
+        .add-btn {
+            background: none;
+            border: 1px solid #d4ccc0;
+            padding: 0.4rem 1.2rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 400;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #2c2c2c;
+        }
+        .add-btn:hover { background: #2c2c2c; color: #fff; border-color: #2c2c2c; }
+        .features {
+            background: #2c2c2c;
+            color: #e8e2d8;
+        }
+        .features .section-title { color: #faf8f5; }
+        .features .section-sub { color: #a8a090; }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            text-align: center;
+        }
+        .feature-item .num {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: #7c9a7a;
+            display: block;
+            margin-bottom: 0.75rem;
+        }
+        .feature-item h4 { font-size: 1rem; margin-bottom: 0.5rem; color: #faf8f5; }
+        .feature-item p { font-size: 0.8rem; color: #a8a090; line-height: 1.6; }
+        .testimonials { background: #fff; }
+        .testim-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+        .testim-card {
+            padding: 2rem;
+            border: 1px solid #eee8e0;
+            border-radius: 16px;
+            transition: box-shadow 0.3s;
+        }
+        .testim-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.04); }
+        .testim-card .stars { color: #c4a35a; font-size: 0.9rem; letter-spacing: 2px; margin-bottom: 0.75rem; }
+        .testim-card blockquote {
+            font-size: 0.9rem;
+            line-height: 1.7;
+            color: #4a4a4a;
+            font-style: italic;
+            margin-bottom: 1rem;
+        }
+        .testim-author { font-size: 0.8rem; font-weight: 500; color: #2c2c2c; }
+        .newsletter {
+            background: linear-gradient(135deg, #e8e2d8, #ddd5c9);
+            text-align: center;
+        }
+        .newsletter .section-sub { margin-bottom: 2rem; }
+        .news-form {
+            display: flex;
+            max-width: 420px;
+            margin: 0 auto;
+        }
+        .news-form input {
+            flex: 1;
+            padding: 0.9rem 1.25rem;
+            border: 1px solid #ccc4b8;
+            border-right: none;
+            border-radius: 999px 0 0 999px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.875rem;
+            background: rgba(255,255,255,0.7);
+            outline: none;
+            transition: background 0.3s;
+        }
+        .news-form input:focus { background: #fff; }
+        .news-form button {
+            padding: 0.9rem 1.5rem;
+            border: none;
+            border-radius: 0 999px 999px 0;
+            background: #2c2c2c;
+            color: #faf8f5;
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .news-form button:hover { background: #7c9a7a; }
+        footer {
+            background: #1a1a1a;
+            color: #a8a090;
+            padding: 4rem 0 2rem;
+        }
+        footer .container {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 3rem;
+        }
+        footer h4 { font-size: 1rem; color: #faf8f5; margin-bottom: 1rem; }
+        footer p, footer a { font-size: 0.85rem; line-height: 2; display: block; }
+        footer a:hover { color: #7c9a7a; }
+        .footer-brand .logo { font-size: 1.1rem; margin-bottom: 0.75rem; display: block; }
+        .footer-brand p { font-size: 0.8rem; line-height: 1.7; max-width: 280px; }
+        .footer-bottom {
+            grid-column: 1 / -1;
+            border-top: 1px solid #333;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            font-size: 0.75rem;
+            text-align: center;
+        }
+        @media (max-width: 1024px) {
+            .product-grid { grid-template-columns: repeat(2, 1fr); }
+            .features-grid { grid-template-columns: repeat(2, 1fr); }
+            footer .container { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 768px) {
+            .hero-grid { grid-template-columns: 1fr; gap: 2rem; padding-top: 80px; }
+            .hero-image { height: 50vh; min-height: 300px; }
+            .hero-text { text-align: center; }
+            .hero-text p { margin: 0 auto 2rem; }
+            .phil-grid { grid-template-columns: 1fr; gap: 0; }
+            .product-grid { grid-template-columns: 1fr; max-width: 420px; margin: 0 auto; }
+            .testim-grid { grid-template-columns: 1fr; max-width: 420px; margin: 0 auto; }
+            .features-grid { grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+            .nav-links { display: none; }
+            .hamburger { display: flex; }
+            footer .container { grid-template-columns: 1fr; text-align: center; }
+            .footer-brand p { max-width: 100%; }
+            section { padding: 4rem 0; }
+            .news-form { flex-direction: column; max-width: 320px; }
+            .news-form input { border-radius: 999px; border-right: 1px solid #ccc4b8; margin-bottom: 0.5rem; }
+            .news-form button { border-radius: 999px; }
+        }
+        @media (max-width: 480px) {
+            .features-grid { grid-template-columns: 1fr; }
+        }
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <div class="logo">Luffa <span>Atelier</span></div>
+            <div class="nav-links">
+                <a href="#philosophy" data-i18n="nav-philosophy">Философия</a>
+                <a href="#products" data-i18n="nav-products">Продукты</a>
+                <a href="#features" data-i18n="nav-features">Преимущества</a>
+                <a href="#reviews" data-i18n="nav-reviews">Отзывы</a>
+                <a href="#contact" class="nav-cta" data-i18n="nav-contact">Контакты</a>
+            </div>
+            <div class="lang-toggle" id="langToggle">
+                <button data-lang="ru" class="active" onclick="switchLang('ru')">RU</button>
+                <button data-lang="zh" onclick="switchLang('zh')">中</button>
+            </div>
+            <div class="hamburger" onclick="this.classList.toggle('active')">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </nav>
+    <section class="hero" id="home">
+        <div class="hero-deco hero-deco-1"></div>
+        <div class="hero-deco hero-deco-2"></div>
+        <div class="container hero-grid">
+            <div class="hero-text">
+                <div class="section-label" data-i18n="hero-label">Натуральный уход</div>
+                <h1 data-i18n-html="hero-title">Возвращение к <em>природе</em><br>с каждым прикосновением</h1>
+                <p data-i18n="hero-desc">Люфа — это не просто мочалка. Это возобновляемый природный ресурс, который мягко отшелушивает, массирует и дарит коже здоровое сияние без пластика и химии.</p>
+                <a href="#products" class="hero-btn" data-i18n="hero-btn">Исследовать коллекцию</a>
+            </div>
+            <div class="hero-image">
+                <svg class="fallback-img" viewBox="0 0 600 700" preserveAspectRatio="xMidYMid slice" style="background:#d4ccc0;">
+                    <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c4b5a0"/><stop offset="100%" stop-color="#b8a890"/></linearGradient></defs>
+                    <ellipse cx="300" cy="340" rx="120" ry="200" fill="#d9cfc0" stroke="#b8a890" stroke-width="1"/>
+                    <ellipse cx="300" cy="340" rx="110" ry="190" fill="none" stroke="#c4b5a0" stroke-width="0.5"/>
+                    <g stroke="#b8a890" stroke-width="0.8" opacity="0.4" fill="none">
+                        <ellipse cx="300" cy="250" rx="70" ry="15"/><ellipse cx="300" cy="290" rx="90" ry="18"/>
+                        <ellipse cx="300" cy="330" rx="105" ry="20"/><ellipse cx="300" cy="370" rx="100" ry="20"/>
+                        <ellipse cx="300" cy="410" rx="85" ry="18"/><ellipse cx="300" cy="450" rx="60" ry="15"/>
+                        <ellipse cx="230" cy="340" rx="12" ry="160" transform="rotate(-15 230 340)"/>
+                        <ellipse cx="370" cy="340" rx="12" ry="160" transform="rotate(15 370 340)"/>
+                    </g>
+                    <g fill="#7c9a7a" opacity="0.7">
+                        <path d="M300,140 Q320,100 300,60 Q280,100 300,140Z"/>
+                        <path d="M300,140 Q330,110 360,130 Q340,150 300,140Z"/>
+                        <path d="M300,140 Q270,110 240,130 Q260,150 300,140Z"/>
+                    </g>
+                    <line x1="300" y1="140" x2="300" y2="540" stroke="#7c9a7a" stroke-width="0.5" opacity="0.3"/>
+                    <path d="M300,530 Q315,550 300,570 Q285,550 300,530Z" fill="#7c9a7a" opacity="0.4"/>
+                </svg>
+                <div class="hero-badge"><strong data-i18n="hero-badge-title">100% натурально</strong><span data-i18n="hero-badge-sub">Выращено без химикатов</span></div>
+            </div>
+        </div>
+    </section>
+    <section class="philosophy" id="philosophy">
+        <div class="container">
+            <p class="section-label" style="text-align:center;" data-i18n="phil-label">Наша философия</p>
+            <h2 class="section-title" data-i18n-html="phil-title">Создано природой,<br>вдохновлено традицией</h2>
+            <p class="section-sub" data-i18n="phil-desc">Люфа — это растение семейства тыквенных. Мы выращиваем её в экологически чистых регионах, собираем вручную и перерабатываем без вредных веществ.</p>
+            <div class="phil-grid">
+                <div class="phil-card reveal"><span class="phil-icon">🌱</span><h3 data-i18n="phil-card1-title">Экологичное земледелие</h3><p data-i18n="phil-card1-desc">Наши плантации сертифицированы по стандартам органического farming. Без пестицидов, без гербицидов — только естественный цикл природы.</p></div>
+                <div class="phil-card reveal"><span class="phil-icon">🤲</span><h3 data-i18n="phil-card2-title">Ручной сбор</h3><p data-i18n="phil-card2-desc">Каждый плод снимается вручную в момент полной зрелости. Затем — естественная сушка под солнцем до трёх недель.</p></div>
+                <div class="phil-card reveal"><span class="phil-icon">♻️</span><h3 data-i18n="phil-card3-title">Zero Waste</h3><p data-i18n="phil-card3-desc">Мы используем растение целиком. Обрезки идут на компост, семена — на новые посадки. Никаких отходов, никакой упаковки из пластика.</p></div>
+            </div>
+        </div>
+    </section>
+    <section class="products" id="products">
+        <div class="container">
+            <p class="section-label" style="text-align:center;" data-i18n="prod-label">Коллекция</p>
+            <h2 class="section-title" data-i18n="prod-title">Продукты из люфы</h2>
+            <p class="section-sub" data-i18n="prod-desc">Каждое изделие handmade с заботой о вашей коже и окружающей среде. Выбирайте то, что подходит именно вам.</p>
+            <div class="product-grid">
+                <div class="product-card reveal">
+                    <div class="product-image">
+                        <svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;background:#e3dcd0;"><ellipse cx="200" cy="160" rx="70" ry="130" fill="#d4cbb8" stroke="#c4b8a4" stroke-width="1.5"/><g stroke="#b8a890" stroke-width="0.7" opacity="0.35" fill="none"><ellipse cx="200" cy="100" rx="45" ry="10"/><ellipse cx="200" cy="140" rx="60" ry="12"/><ellipse cx="200" cy="180" rx="55" ry="12"/><ellipse cx="200" cy="220" rx="40" ry="10"/></g><text x="200" y="280" text-anchor="middle" fill="#fff" font-size="48" opacity="0.15">&#x27E1;</text></svg>
+                        <span class="product-tag" data-i18n="prod1-tag">Хит продаж</span>
+                    </div>
+                    <div class="product-body">
+                        <h3 data-i18n="prod1-name">Натуральная мочалка из люфы</h3>
+                        <p class="desc" data-i18n="prod1-desc">Классическая мочалка для тела и лица. Мягко отшелушивает ороговевшие клетки, стимулирует кровообращение и дарит ощущение чистоты после душа.</p>
+                        <div class="product-footer"><span class="price">590 &#x20BD; <small data-i18n="prod1-unit">/ шт.</small></span><button class="add-btn" data-i18n="add-cart">В корзину</button></div>
+                    </div>
+                </div>
+                <div class="product-card reveal">
+                    <div class="product-image">
+                        <svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;background:#e3dcd0;"><ellipse cx="200" cy="160" rx="60" ry="140" fill="#d4cbb8" stroke="#c4b8a4" stroke-width="1.5"/><g stroke="#b8a890" stroke-width="0.7" opacity="0.35" fill="none"><ellipse cx="200" cy="100" rx="38" ry="10"/><ellipse cx="200" cy="140" rx="50" ry="12"/><ellipse cx="200" cy="180" rx="48" ry="12"/><ellipse cx="200" cy="220" rx="35" ry="10"/></g><ellipse cx="145" cy="120" rx="25" ry="40" fill="#d4cbb8" stroke="#c4b8a4" stroke-width="1.5" transform="rotate(-25 145 120)"/><text x="200" y="280" text-anchor="middle" fill="#fff" font-size="48" opacity="0.15">&#x27E1;</text></svg>
+                        <span class="product-tag" data-i18n="prod2-tag">Эксфолиация</span>
+                    </div>
+                    <div class="product-body">
+                        <h3 data-i18n="prod2-name">Скраб-перчатка из люфы</h3>
+                        <p class="desc" data-i18n="prod2-desc">Удобная перчатка для глубокого пилинга всего тела. Наденьте на руку и используйте с гелем для душа — кожа станет гладкой и сияющей.</p>
+                        <div class="product-footer"><span class="price">750 &#x20BD; <small data-i18n="prod2-unit">/ шт.</small></span><button class="add-btn" data-i18n="add-cart">В корзину</button></div>
+                    </div>
+                </div>
+                <div class="product-card reveal">
+                    <div class="product-image">
+                        <svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;background:#e3dcd0;"><rect x="140" y="100" width="120" height="120" rx="16" fill="#d4cbb8" stroke="#c4b8a4" stroke-width="1.5"/><circle cx="200" cy="160" r="35" fill="none" stroke="#b8a890" stroke-width="0.7" opacity="0.4"/><circle cx="200" cy="160" r="25" fill="none" stroke="#b8a890" stroke-width="0.7" opacity="0.4"/><circle cx="200" cy="160" r="15" fill="none" stroke="#b8a890" stroke-width="0.7" opacity="0.4"/><line x1="140" y1="100" x2="200" y2="60" stroke="#7c9a7a" stroke-width="2"/><circle cx="200" cy="56" r="6" fill="#7c9a7a" opacity="0.5"/><text x="200" y="280" text-anchor="middle" fill="#fff" font-size="48" opacity="0.15">&#x27E1;</text></svg>
+                        <span class="product-tag" data-i18n="prod3-tag">Новинка</span>
+                    </div>
+                    <div class="product-body">
+                        <h3 data-i18n="prod3-name">Мыло с люфой ручной работы</h3>
+                        <p class="desc" data-i18n="prod3-desc">Натуральное мыло на оливковом масле с вкраплением измельчённой люфы. Деликатно очищает и массирует кожу, оставляя лёгкий травяной аромат.</p>
+                        <div class="product-footer"><span class="price">480 &#x20BD; <small data-i18n="prod3-unit">/ шт.</small></span><button class="add-btn" data-i18n="add-cart">В корзину</button></div>
+                    </div>
+                </div>
+                <div class="product-card reveal">
+                    <div class="product-image">
+                        <svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;background:#e3dcd0;"><rect x="130" y="120" width="40" height="100" rx="8" fill="#d4cbb8" stroke="#c4b8a4" stroke-width="1.5" transform="rotate(-10 150 170)"/><rect x="185" y="120" width="40" height="100" rx="8" fill="#d4cbb8" stroke="#c4b8a4" stroke-width="1.5" transform="rotate(-5 205 170)"/><rect x="240" y="120" width="40" height="100" rx="8" fill="#d4cbb8" stroke="#c4b8a4" stroke-width="1.5" transform="rotate(5 260 170)"/><g stroke="#b8a890" stroke-width="0.5" opacity="0.3" fill="none"><ellipse cx="165" cy="170" rx="15" ry="40" transform="rotate(-10 165 170)"/><ellipse cx="210" cy="170" rx="15" ry="40" transform="rotate(-5 210 170)"/><ellipse cx="255" cy="170" rx="15" ry="40" transform="rotate(5 255 170)"/></g><text x="200" y="280" text-anchor="middle" fill="#fff" font-size="48" opacity="0.15">&#x27E1;</text></svg>
+                        <span class="product-tag" data-i18n="prod4-tag">Для дома</span>
+                    </div>
+                    <div class="product-body">
+                        <h3 data-i18n="prod4-name">Мочалка для посуды из люфы</h3>
+                        <p class="desc" data-i18n="prod4-desc">Экологичная альтернатива пластиковым губкам. Прекрасно пенится, не царапает посуду, быстро сохнет и служит до 2 месяцев. Абсолютно биоразлагаема.</p>
+                        <div class="product-footer"><span class="price">350 &#x20BD; <small data-i18n="prod4-unit">/ 3 шт.</small></span><button class="add-btn" data-i18n="add-cart">В корзину</button></div>
+                    </div>
+                </div>
+                <div class="product-card reveal">
+                    <div class="product-image">
+                        <svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;background:#e3dcd0;"><rect x="100" y="60" width="200" height="200" rx="20" fill="#d4cbb8" stroke="#c4b8a4" stroke-width="1.5"/><g stroke="#b8a890" stroke-width="0.6" opacity="0.3" fill="none"><ellipse cx="200" cy="100" rx="75" ry="10"/><ellipse cx="200" cy="140" rx="85" ry="12"/><ellipse cx="200" cy="180" rx="85" ry="12"/><ellipse cx="200" cy="220" rx="75" ry="10"/></g><text x="200" y="280" text-anchor="middle" fill="#fff" font-size="48" opacity="0.15">&#x27E1;</text></svg>
+                        <span class="product-tag" data-i18n="prod5-tag">Премиум</span>
+                    </div>
+                    <div class="product-body">
+                        <h3 data-i18n="prod5-name">Коврик для ванной из люфы</h3>
+                        <p class="desc" data-i18n="prod5-desc">Натуральный коврик из переплетённых волокон люфы. Мягкий, влагостойкий, с антискользящей основой. Приятный массажный эффект для стоп после душа.</p>
+                        <div class="product-footer"><span class="price">1 890 &#x20BD; <small data-i18n="prod5-unit">/ шт.</small></span><button class="add-btn" data-i18n="add-cart">В корзину</button></div>
+                    </div>
+                </div>
+                <div class="product-card reveal">
+                    <div class="product-image">
+                        <svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;background:#e3dcd0;"><ellipse cx="200" cy="160" rx="75" ry="120" fill="#d4cbb8" stroke="#c4b8a4" stroke-width="1.5"/><g stroke="#b8a890" stroke-width="0.7" opacity="0.35" fill="none"><ellipse cx="200" cy="110" rx="50" ry="10"/><ellipse cx="200" cy="150" rx="65" ry="12"/><ellipse cx="200" cy="190" rx="60" ry="12"/></g><rect x="175" y="35" width="50" height="20" rx="10" fill="#c4b8a4" opacity="0.5"/><text x="200" y="280" text-anchor="middle" fill="#fff" font-size="48" opacity="0.15">&#x27E1;</text></svg>
+                        <span class="product-tag" data-i18n="prod6-tag">Набор</span>
+                    </div>
+                    <div class="product-body">
+                        <h3 data-i18n="prod6-name">Набор «Уход за телом»</h3>
+                        <p class="desc" data-i18n="prod6-desc">Подарочный набор: мочалка для тела, скраб-перчатка и мыло с люфой в эко-коробке из крафтового картона. Идеальный подарок для ценителей натурального.</p>
+                        <div class="product-footer"><span class="price">1 690 &#x20BD; <small data-i18n="prod6-unit">/ набор</small></span><button class="add-btn" data-i18n="add-cart">В корзину</button></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="features" id="features">
+        <div class="container">
+            <p class="section-label" style="text-align:center; color:#9a8c80;" data-i18n="feat-label">Почему выбирают нас</p>
+            <h2 class="section-title" data-i18n="feat-title">Преимущества люфы</h2>
+            <p class="section-sub" data-i18n="feat-desc">Тысячи лет люди используют люфу для ухода за кожей. Современная наука подтверждает то, что знали наши предки.</p>
+            <div class="features-grid">
+                <div class="feature-item reveal"><span class="num">01</span><h4 data-i18n="feat1-title">Натуральная эксфолиация</h4><p data-i18n="feat1-desc">Волокна люфы мягко удаляют омертвевшие клетки, не травмируя кожу, в отличие от пластиковых скрабов.</p></div>
+                <div class="feature-item reveal"><span class="num">02</span><h4 data-i18n="feat2-title">Массажный эффект</h4><p data-i18n="feat2-desc">Структура люфы стимулирует микроциркуляцию крови, улучшая тонус кожи и уменьшая проявления целлюлита.</p></div>
+                <div class="feature-item reveal"><span class="num">03</span><h4 data-i18n="feat3-title">Биоразлагаемость</h4><p data-i18n="feat3-desc">В отличие от синтетических мочалок, люфа полностью разлагается в компосте за 3-6 месяцев, не загрязняя планету.</p></div>
+                <div class="feature-item reveal"><span class="num">04</span><h4 data-i18n="feat4-title">Антибактериальность</h4><p data-i18n="feat4-desc">Люфа быстро сохнет и не накапливает бактерии и плесень, что делает её гигиеничнее пластиковых аналогов.</p></div>
+            </div>
+        </div>
+    </section>
+    <section class="testimonials" id="reviews">
+        <div class="container">
+            <p class="section-label" style="text-align:center;" data-i18n="rev-label">Отзывы</p>
+            <h2 class="section-title" data-i18n="rev-title">Что говорят наши клиенты</h2>
+            <p class="section-sub" data-i18n="rev-desc">Реальные отзывы людей, которые уже открыли для себя уход с люфой.</p>
+            <div class="testim-grid">
+                <div class="testim-card reveal"><div class="stars">&#x2605;&#x2605;&#x2605;&#x2605;&#x2605;</div><blockquote data-i18n="rev1-text">«После первой же мочалки кожа стала невероятно гладкой. Я забыла про дорогие скрабы — люфа справляется лучше и стоит копейки. Заказала ещё в подарок маме.»</blockquote><div class="testim-author" data-i18n="rev1-author">— Екатерина, Москва</div></div>
+                <div class="testim-card reveal"><div class="stars">&#x2605;&#x2605;&#x2605;&#x2605;&#x2605;</div><blockquote data-i18n="rev2-text">«Купил набор для ухода за телом. Очень доволен качеством. Мыло с люфой — отдельная любовь, не ожидал, что натуральное мыло может так нежно и при этом эффективно очищать.»</blockquote><div class="testim-author" data-i18n="rev2-author">— Алексей, Санкт-Петербург</div></div>
+                <div class="testim-card reveal"><div class="stars">&#x2605;&#x2605;&#x2605;&#x2605;&#x2606;</div><blockquote data-i18n="rev3-text">«Мочалки для посуды — находка! Моются отлично, не воняют как обычные губки, и их не жалко выбросить в компост. Заказала сразу упаковку, хватит надолго.»</blockquote><div class="testim-author" data-i18n="rev3-author">— Анна, Нижний Новгород</div></div>
+            </div>
+        </div>
+    </section>
+    <section class="newsletter" id="contact">
+        <div class="container">
+            <p class="section-label" style="text-align:center;" data-i18n="news-label">Будьте на связи</p>
+            <h2 class="section-title" data-i18n="news-title">Узнавайте о новинках первыми</h2>
+            <p class="section-sub" data-i18n="news-desc">Подпишитесь на нашу рассылку и получите скидку 10% на первый заказ. Никакого спама — только письма о природе, уходе и новых коллекциях.</p>
+            <form class="news-form" onsubmit="event.preventDefault(); alert(i18n[currentLang]['news-alert']);"><input type="email" id="newsEmail" placeholder="Ваш email" required data-i18n-placeholder="news-placeholder"><button type="submit" data-i18n="news-btn">Подписаться</button></form>
+        </div>
+        <div class="lang-toggle-mobile" id="langToggleMobile">
+            <button class="lang-btn-mobile active" data-lang="ru" onclick="switchLang('ru')">&#x420;&#x443;&#x441;&#x441;&#x43A;&#x438;&#x439;</button>
+            <button class="lang-btn-mobile" data-lang="zh" onclick="switchLang('zh')">&#x4E2D;&#x6587;</button>
+        </div>
+    </section>
+    <footer>
+        <div class="container">
+            <div class="footer-brand"><div class="logo">Luffa <span>Atelier</span></div><p data-i18n="footer-desc">Семейная мастерская на юге России. Мы выращиваем люфу без химии, создаём продукты вручную и упаковываем только в перерабатываемые материалы.</p></div>
+            <div><h4 data-i18n="footer-catalog">Каталог</h4><a href="#products" data-i18n="footer-cat1">Мочалки</a><a href="#products" data-i18n="footer-cat2">Мыло</a><a href="#products" data-i18n="footer-cat3">Коврики</a><a href="#products" data-i18n="footer-cat4">Наборы</a></div>
+            <div><h4 data-i18n="footer-info">Информация</h4><a href="#" data-i18n="footer-info1">Доставка и оплата</a><a href="#" data-i18n="footer-info2">Возврат</a><a href="#" data-i18n="footer-info3">Оптовым клиентам</a><a href="#" data-i18n="footer-info4">Блог</a></div>
+            <div><h4 data-i18n="footer-contact">Контакты</h4><a href="mailto:hello@luffaatelier.ru">hello@luffaatelier.ru</a><a href="tel:+74951234567">+7 (495) 123-45-67</a><p style="margin-top:0.5rem;">Краснодарский край,<br>Россия</p></div>
+            <div class="footer-bottom" data-i18n="footer-copy">&#xA9; 2026 Luffa Atelier. Все права защищены.</div>
+        </div>
+    </footer>
+    <script>
+        const i18n = {
+            ru: {
+                "nav-philosophy": "Философия",
+                "nav-products": "Продукты",
+                "nav-features": "Преимущества",
+                "nav-reviews": "Отзывы",
+                "nav-contact": "Контакты",
+                "hero-label": "Натуральный уход",
+                "hero-title": "Возвращение к <em>природе</em><br>с каждым прикосновением",
+                "hero-desc": "Люфа — это не просто мочалка. Это возобновляемый природный ресурс, который мягко отшелушивает, массирует и дарит коже здоровое сияние без пластика и химии.",
+                "hero-btn": "Исследовать коллекцию",
+                "hero-badge-title": "100% натурально",
+                "hero-badge-sub": "Выращено без химикатов",
+                "phil-label": "Наша философия",
+                "phil-title": "Создано природой,<br>вдохновлено традицией",
+                "phil-desc": "Люфа — это растение семейства тыквенных. Мы выращиваем её в экологически чистых регионах, собираем вручную и перерабатываем без вредных веществ.",
+                "phil-card1-title": "Экологичное земледелие",
+                "phil-card1-desc": "Наши плантации сертифицированы по стандартам органического farming. Без пестицидов, без гербицидов — только естественный цикл природы.",
+                "phil-card2-title": "Ручной сбор",
+                "phil-card2-desc": "Каждый плод снимается вручную в момент полной зрелости. Затем — естественная сушка под солнцем до трёх недель.",
+                "phil-card3-title": "Zero Waste",
+                "phil-card3-desc": "Мы используем растение целиком. Обрезки идут на компост, семена — на новые посадки. Никаких отходов, никакой упаковки из пластика.",
+                "prod-label": "Коллекция",
+                "prod-title": "Продукты из люфы",
+                "prod-desc": "Каждое изделие handmade с заботой о вашей коже и окружающей среде. Выбирайте то, что подходит именно вам.",
+                "prod1-tag": "Хит продаж",
+                "prod1-name": "Натуральная мочалка из люфы",
+                "prod1-desc": "Классическая мочалка для тела и лица. Мягко отшелушивает ороговевшие клетки, стимулирует кровообращение и дарит ощущение чистоты после душа.",
+                "prod1-unit": "/ шт.",
+                "prod2-tag": "Эксфолиация",
+                "prod2-name": "Скраб-перчатка из люфы",
+                "prod2-desc": "Удобная перчатка для глубокого пилинга всего тела. Наденьте на руку и используйте с гелем для душа — кожа станет гладкой и сияющей.",
+                "prod2-unit": "/ шт.",
+                "prod3-tag": "Новинка",
+                "prod3-name": "Мыло с люфой ручной работы",
+                "prod3-desc": "Натуральное мыло на оливковом масле с вкраплением измельчённой люфы. Деликатно очищает и массирует кожу, оставляя лёгкий травяной аромат.",
+                "prod3-unit": "/ шт.",
+                "prod4-tag": "Для дома",
+                "prod4-name": "Мочалка для посуды из люфы",
+                "prod4-desc": "Экологичная альтернатива пластиковым губкам. Прекрасно пенится, не царапает посуду, быстро сохнет и служит до 2 месяцев. Абсолютно биоразлагаема.",
+                "prod4-unit": "/ 3 шт.",
+                "prod5-tag": "Премиум",
+                "prod5-name": "Коврик для ванной из люфы",
+                "prod5-desc": "Натуральный коврик из переплетённых волокон люфы. Мягкий, влагостойкий, с антискользящей основой. Приятный массажный эффект для стоп после душа.",
+                "prod5-unit": "/ шт.",
+                "prod6-tag": "Набор",
+                "prod6-name": "Набор «Уход за телом»",
+                "prod6-desc": "Подарочный набор: мочалка для тела, скраб-перчатка и мыло с люфой в эко-коробке из крафтового картона. Идеальный подарок для ценителей натурального.",
+                "prod6-unit": "/ набор",
+                "add-cart": "В корзину",
+                "feat-label": "Почему выбирают нас",
+                "feat-title": "Преимущества люфы",
+                "feat-desc": "Тысячи лет люди используют люфу для ухода за кожей. Современная наука подтверждает то, что знали наши предки.",
+                "feat1-title": "Натуральная эксфолиация",
+                "feat1-desc": "Волокна люфы мягко удаляют омертвевшие клетки, не травмируя кожу, в отличие от пластиковых скрабов.",
+                "feat2-title": "Массажный эффект",
+                "feat2-desc": "Структура люфы стимулирует микроциркуляцию крови, улучшая тонус кожи и уменьшая проявления целлюлита.",
+                "feat3-title": "Биоразлагаемость",
+                "feat3-desc": "В отличие от синтетических мочалок, люфа полностью разлагается в компосте за 3-6 месяцев, не загрязняя планету.",
+                "feat4-title": "Антибактериальность",
+                "feat4-desc": "Люфа быстро сохнет и не накапливает бактерии и плесень, что делает её гигиеничнее пластиковых аналогов.",
+                "rev-label": "Отзывы",
+                "rev-title": "Что говорят наши клиенты",
+                "rev-desc": "Реальные отзывы людей, которые уже открыли для себя уход с люфой.",
+                "rev1-text": "«После первой же мочалки кожа стала невероятно гладкой. Я забыла про дорогие скрабы — люфа справляется лучше и стоит копейки. Заказала ещё в подарок маме.»",
+                "rev1-author": "— Екатерина, Москва",
+                "rev2-text": "«Купил набор для ухода за телом. Очень доволен качеством. Мыло с люфой — отдельная любовь, не ожидал, что натуральное мыло может так нежно и при этом эффективно очищать.»",
+                "rev2-author": "— Алексей, Санкт-Петербург",
+                "rev3-text": "«Мочалки для посуды — находка! Моются отлично, не воняют как обычные губки, и их не жалко выбросить в компост. Заказала сразу упаковку, хватит надолго.»",
+                "rev3-author": "— Анна, Нижний Новгород",
+                "news-label": "Будьте на связи",
+                "news-title": "Узнавайте о новинках первыми",
+                "news-desc": "Подпишитесь на нашу рассылку и получите скидку 10% на первый заказ. Никакого спама — только письма о природе, уходе и новых коллекциях.",
+                "news-placeholder": "Ваш email",
+                "news-btn": "Подписаться",
+                "news-alert": "Спасибо за подписку! Промокод Luffa10 уже на почте.",
+                "footer-desc": "Семейная мастерская на юге России. Мы выращиваем люфу без химии, создаём продукты вручную и упаковываем только в перерабатываемые материалы.",
+                "footer-catalog": "Каталог",
+                "footer-cat1": "Мочалки",
+                "footer-cat2": "Мыло",
+                "footer-cat3": "Коврики",
+                "footer-cat4": "Наборы",
+                "footer-info": "Информация",
+                "footer-info1": "Доставка и оплата",
+                "footer-info2": "Возврат",
+                "footer-info3": "Оптовым клиентам",
+                "footer-info4": "Блог",
+                "footer-contact": "Контакты",
+                "footer-copy": "\\u00a9 2026 Luffa Atelier. Все права защищены."
+            },
+            zh: {
+                "nav-philosophy": "理念",
+                "nav-products": "产品",
+                "nav-features": "优势",
+                "nav-reviews": "评价",
+                "nav-contact": "联系",
+                "hero-label": "天然护理",
+                "hero-title": "每一次接触，<em>回归</em><br>自然本真",
+                "hero-desc": "丝瓜络不仅仅是一块浴球。它是一种可再生天然材料，温和去除角质、促进血液循环，让肌肤重获健康光泽——不含塑料与化学添加。",
+                "hero-btn": "探索系列",
+                "hero-badge-title": "100%天然",
+                "hero-badge-sub": "无化学种植",
+                "phil-label": "我们的理念",
+                "phil-title": "源于自然，<br>传承传统",
+                "phil-desc": "丝瓜络是葫芦科植物。我们在生态洁净地区种植，人工采摘，全程不使用任何有害物质进行加工。",
+                "phil-card1-title": "生态种植",
+                "phil-card1-desc": "我们的种植园获得有机农业标准认证。无农药、无除草剂——仅遵循自然的生长周期。",
+                "phil-card2-title": "手工采摘",
+                "phil-card2-desc": "每一颗果实都在完全成熟时由人工采摘，随后在阳光下自然晾晒长达三周。",
+                "phil-card3-title": "零浪费",
+                "phil-card3-desc": "我们将整株植物充分利用。边角料用于堆肥，种子用于新一轮种植。无废料、无塑料包装。",
+                "prod-label": "系列",
+                "prod-title": "丝瓜络产品",
+                "prod-desc": "每一件产品都是手工制作，关爱您的肌肤与环境。选择最适合您的那一款。",
+                "prod1-tag": "热卖",
+                "prod1-name": "天然丝瓜络浴球",
+                "prod1-desc": "经典款身体与面部浴球。温和去除老化角质，促进血液循环，沐浴后带来清爽洁净的感受。",
+                "prod1-unit": "/ 件",
+                "prod2-tag": "去角质",
+                "prod2-name": "丝瓜络去角质手套",
+                "prod2-desc": "便捷的手套式设计，适合全身深层清洁。戴上后搭配沐浴露使用，令肌肤光滑透亮。",
+                "prod2-unit": "/ 件",
+                "prod3-tag": "新品",
+                "prod3-name": "手工丝瓜络皂",
+                "prod3-desc": "以橄榄油为基底的天然皂，内含丝瓜络碎末。温和清洁的同时轻柔按摩肌肤，留有淡淡草本清香。",
+                "prod3-unit": "/ 件",
+                "prod4-tag": "家居",
+                "prod4-name": "丝瓜络洗碗刷",
+                "prod4-desc": "塑料海绵的环保替代品。起泡丰富，不伤餐具，快速晾干，使用寿命长达2个月。完全可生物降解。",
+                "prod4-unit": "/ 3件装",
+                "prod5-tag": "高端",
+                "prod5-name": "丝瓜络浴室防滑垫",
+                "prod5-desc": "由丝瓜络纤维编织而成的天然浴室垫。柔软、防潮、底部防滑，沐浴后为双足带来舒适的按摩体验。",
+                "prod5-unit": "/ 件",
+                "prod6-tag": "套装",
+                "prod6-name": "「身体护理」礼盒",
+                "prod6-desc": "礼盒包含：身体浴球、去角质手套和丝瓜络皂，采用牛皮纸环保包装。送给热爱自然的朋友的完美礼物。",
+                "prod6-unit": "/ 套",
+                "add-cart": "加入购物车",
+                "feat-label": "为什么选择我们",
+                "feat-title": "丝瓜络的优势",
+                "feat-desc": "数千年来，人们一直使用丝瓜络进行肌肤护理。现代科学证实了我们祖先早已熟知的事实。",
+                "feat1-title": "天然去角质",
+                "feat1-desc": "丝瓜络纤维能温和去除死皮细胞，不损伤肌肤——与塑料磨砂制品截然不同。",
+                "feat2-title": "按摩功效",
+                "feat2-desc": "丝瓜络的独特结构能促进微循环，提升肌肤紧致度，减少橘皮组织。",
+                "feat3-title": "可生物降解",
+                "feat3-desc": "与合成浴球不同，丝瓜络在堆肥中3-6个月即可完全分解，不污染地球。",
+                "feat4-title": "抗菌特性",
+                "feat4-desc": "丝瓜络快速晾干，不会滋生细菌和霉菌，比塑料制品更加卫生。",
+                "rev-label": "评价",
+                "rev-title": "客户怎么说",
+                "rev-desc": "来自真实用户的反馈，他们已体验过丝瓜络的天然护理。",
+                "rev1-text": "「第一次使用后肌肤就变得不可思议的光滑。我再也不需要昂贵的磨砂膏了——丝瓜络效果更好，价格却非常实惠。又给妈妈买了一份。」",
+                "rev1-author": "— 叶卡捷琳娜，莫斯科",
+                "rev2-text": "「买了身体护理套装，品质非常满意。丝瓜络皂尤其令人惊喜——没想到天然皂可以如此温和又高效地清洁。」",
+                "rev2-author": "— 阿列克谢，圣彼得堡",
+                "rev3-text": "「洗碗刷简直是宝藏！洗得很干净，不像普通海绵会发臭，直接扔进堆肥也不心疼。一次性囤了好几包。」",
+                "rev3-author": "— 安娜，下诺夫哥罗德",
+                "news-label": "保持联系",
+                "news-title": "第一时间了解新品",
+                "news-desc": "订阅我们的邮件列表，首单即享9折优惠。绝不发送垃圾邮件——只分享关于自然、护理和新系列的内容。",
+                "news-placeholder": "您的邮箱",
+                "news-btn": "订阅",
+                "news-alert": "感谢订阅！优惠码 Luffa10 已发送至您的邮箱。",
+                "footer-desc": "位于俄罗斯南部的家族工坊。我们无化学种植丝瓜络，手工制作产品，仅使用可回收包装材料。",
+                "footer-catalog": "产品目录",
+                "footer-cat1": "浴球",
+                "footer-cat2": "皂",
+                "footer-cat3": "地垫",
+                "footer-cat4": "套装",
+                "footer-info": "信息",
+                "footer-info1": "配送与付款",
+                "footer-info2": "退换货",
+                "footer-info3": "批发客户",
+                "footer-info4": "博客",
+                "footer-contact": "联系方式",
+                "footer-copy": "© 2026 Luffa Atelier。保留所有权利。"
+            }
+        };
+        let currentLang = 'ru';
+        function switchLang(lang) {
+            currentLang = lang;
+            const t = i18n[lang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.dataset.i18n;
+                if (t[key] !== undefined) el.textContent = t[key];
+            });
+            document.querySelectorAll('[data-i18n-html]').forEach(el => {
+                const key = el.dataset.i18nHtml;
+                if (t[key] !== undefined) el.innerHTML = t[key];
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.dataset.i18nPlaceholder;
+                if (t[key] !== undefined) el.placeholder = t[key];
+            });
+            document.querySelectorAll('.lang-toggle button, .lang-toggle-mobile button').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.lang === lang);
+            });
+        }
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+        }, { threshold: 0.15 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
